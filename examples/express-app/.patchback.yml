@@ -1,0 +1,42 @@
+version: 1
+
+invariants:
+  - id: PB-PATH-001
+    title: Downloads must stay inside the public folder
+    cwe: CWE-22
+    severity: high
+    origin: Path traversal fix in GET /download
+    sink:
+      call: "*.sendFile"
+    guard:
+      check: [startsWith]
+
+  - id: PB-CMD-001
+    title: The ping host must be shell-escaped
+    cwe: CWE-78
+    severity: critical
+    origin: Command injection fix in GET /ping
+    sink:
+      call: [child_process.exec, child_process.execSync]
+    guard:
+      sanitize: [shellEscape]
+
+  - id: PB-PROTO-001
+    title: Settings merge must skip prototype keys
+    cwe: CWE-1321
+    severity: high
+    origin: Prototype pollution fix in mergeSettings
+    sink:
+      assign: dynamic-key
+    guard:
+      keyCheck: ["__proto__", "constructor", "prototype"]
+
+  - id: PB-TIMING-001
+    title: Webhook signatures must be compared in constant time
+    cwe: CWE-208
+    severity: medium
+    origin: Timing-safe signature check in POST /webhook
+    sink:
+      compare: "(signature|secret|token|hmac|expected)"
+    guard:
+      use: crypto.timingSafeEqual
