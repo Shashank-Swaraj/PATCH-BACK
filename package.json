@@ -1,28 +1,63 @@
 {
   "name": "patchback",
-  "version": "0.1.0",
-  "description": "Security Regression Intelligence for Open-Source Packages",
-  "private": true,
+  "version": "1.0.0",
+  "description": "Stops pull requests from silently undoing past security fixes. Checks JavaScript and TypeScript code against repository-specific security invariants.",
   "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./node": "./src/node/index.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "patchback": "bin/patchback.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "scan": "node bin/patchback-cli.js",
-    "engine:test": "node engine/test-demo.js",
-    "benchmark": "node pitch-and-benchmark/benchmark-runner.js",
-    "server": "cd auth-server && node server.js",
-    "frontend:dev": "cd frontend && npm run dev",
-    "frontend:install": "cd frontend && npm install"
+    "test": "node --test \"test/**/*.test.js\"",
+    "lint": "eslint .",
+    "benchmark": "node benchmark/run.js",
+    "scan:example": "node bin/patchback.js scan examples/express-app --config examples/express-app/.patchback.yml"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
   },
   "keywords": [
     "security",
-    "ast",
+    "sast",
+    "static-analysis",
     "regression",
-    "cve",
-    "patchback"
+    "babel",
+    "ast",
+    "github-action",
+    "sarif",
+    "cwe"
   ],
-  "author": "PATCHBACK Team (FET Hackathon)",
+  "author": "Shashank Swaraj",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shashank-Swaraj/PATCH-BACK.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Shashank-Swaraj/PATCH-BACK/issues"
+  },
+  "homepage": "https://github.com/Shashank-Swaraj/PATCH-BACK#readme",
   "dependencies": {
-    "@babel/parser": "^7.26.9",
-    "@babel/traverse": "^7.26.9"
+    "@babel/parser": "^8.1.9",
+    "@babel/traverse": "^8.1.8",
+    "picomatch": "^4.0.2",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   }
 }
