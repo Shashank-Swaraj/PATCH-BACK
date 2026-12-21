@@ -23,7 +23,9 @@
     "test": "node --test \"test/**/*.test.js\"",
     "lint": "eslint .",
     "benchmark": "node benchmark/run.js",
-    "scan:example": "node bin/patchback.js scan examples/express-app --config examples/express-app/.patchback.yml"
+    "scan:example": "node bin/patchback.js scan examples/express-app --config examples/express-app/.patchback.yml",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build"
   },
   "engines": {
     "node": "^22.18.0 || >=24.11.0"

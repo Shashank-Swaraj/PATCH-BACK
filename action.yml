@@ -1,0 +1,68 @@
+name: PATCHBACK security regression gate
+description: Fail pull requests that remove or bypass a past security fix, with annotations on the changed lines.
+author: Shashank Swaraj
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  base:
+    description: Revision to compare against. Defaults to the pull request's base commit.
+    required: false
+    default: ''
+  config:
+    description: Path to the invariant file.
+    required: false
+    default: .patchback.yml
+  strict:
+    description: Set to "true" to also fail on violations that already existed at the base.
+    required: false
+    default: 'false'
+  sarif:
+    description: Also write a SARIF report to this path, for github/codeql-action/upload-sarif.
+    required: false
+    default: ''
+  node-version:
+    description: Node.js version used to run PATCHBACK (22.18 or later).
+    required: false
+    default: '24'
+
+outputs:
+  verdict:
+    description: '"pass" or "fail".'
+    value: ${{ steps.check.outputs.verdict }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install PATCHBACK
+      shell: bash
+      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
+
+    - name: Check changed files
+      id: check
+      shell: bash
+      # Inputs are passed through the environment, never pasted into the script.
+      env:
+        PB_BASE: ${{ inputs.base || github.event.pull_request.base.sha }}
+        PB_CONFIG: ${{ inputs.config }}
+        PB_STRICT: ${{ inputs.strict }}
+        PB_SARIF: ${{ inputs.sarif }}
+      run: |
+        if [ -z "$PB_BASE" ]; then
+          echo "::error title=PATCHBACK::No base revision. Set the 'base' input when not running on a pull request."
+          exit 2
+        fi
+        args=(check --base "$PB_BASE" --config "$PB_CONFIG" --format github)
+        if [ "$PB_STRICT" = "true" ]; then args+=(--strict); fi
+        if [ -n "$PB_SARIF" ]; then args+=(--sarif "$PB_SARIF"); fi
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/patchback.js" "${args[@]}"
+        code=$?
+        set -e
+        if [ "$code" -eq 0 ]; then echo "verdict=pass" >> "$GITHUB_OUTPUT"; else echo "verdict=fail" >> "$GITHUB_OUTPUT"; fi
+        exit "$code"
