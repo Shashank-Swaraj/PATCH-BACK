@@ -23,7 +23,7 @@ inputs:
     required: false
     default: ''
   node-version:
-    description: Node.js version used to run PATCHBACK (22.18 or later).
+    description: Node.js version used to run PATCHBACK (22.18+ or 24.11+).
     required: false
     default: '24'
 
